@@ -1,1 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2048</title>
+    <style>
+        :root {
+            --red: #D11F00;
+            --black: #000000;
+            --white: #FFFFFF;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+        }
+        h1 {
+            color: var(--red);
+            margin-bottom: 20px;
+        }
+        .back-btn {
+            padding: 10px 20px;
+            border: 3px solid var(--red);
+            color: var(--white);
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        .back-btn:hover {
+            background-color: var(--red);
+        }
+        .game-container {
+            background-color: #111;
+            padding: 15px;
+            border: 3px solid var(--red);
+            border-radius: 8px;
+        }
+        .grid-row {
+            display: flex;
+        }
+        .tile {
+            width: 70px;
+            height: 70px;
+            margin: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            background-color: #222;
+            border-radius: 4px;
+        }
+        .tile-2 { background: #333; color: var(--white); }
+        .tile-4 { background: #444; color: var(--white); }
+        .tile-8 { background: var(--red); color: var(--white); }
+        .tile-16 { background: #b11a00; color: var(--white); }
+        .tile-32 { background: #8f1500; color: var(--white); }
+        .tile-64 { background: #6d1000; color: var(--white); }
+        .tile-128 { background: #4b0b00; color: var(--white); }
+        .tile-256 { background: #333; color: var(--red); }
+        .tile-512 { background: #222; color: var(--red); }
+        .tile-1024 { background: #111; color: var(--red); }
+        .tile-2048 { background: var(--red); color: var(--white); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-btn">← Back to Hub</a>
+    <h1>2048</h1>
+    <div class="game-container">
+        <div id="board"></div>
+    </div>
 
+    <script>
+        const boardSize = 4;
+        let board = Array(boardSize).fill().map(() => Array(boardSize).fill(0));
+
+        function addRandomTile() {
+            let empty = [];
+            for(let r=0; r<boardSize; r++){
+                for(let c=0; c<boardSize; c++){
+                    if(board[r][c] === 0) empty.push({r,c});
+                }
+            }
+            if(empty.length > 0) {
+                let spot = empty[Math.floor(Math.random() * empty.length)];
+                board[spot.r][spot.c] = Math.random() < 0.9 ? 2 : 4;
+            }
+        }
+
+        function render() {
+            const container = document.getElementById("board");
+            container.innerHTML = "";
+            for(let r=0; r<boardSize; r++){
+                const row = document.createElement("div");
+                row.className = "grid-row";
+                for(let c=0; c<boardSize; c++){
+                    const tile = document.createElement("div");
+                    tile.className = "tile tile-" + (board[r][c] || "");
+                    tile.innerText = board[r][c] || "";
+                    row.appendChild(tile);
+                }
+                container.appendChild(row);
+            }
+        }
+
+        function slide(row) {
+            let arr = row.filter(val => val);
+            for(let i=0; i<arr.length-1; i++){
+                if(arr[i] === arr[i+1]){
+                    arr[i] *= 2;
+                    arr[i+1] = 0;
+                }
+            }
+            arr = arr.filter(val => val);
+            while(arr.length < boardSize) arr.push(0);
+            return arr;
+        }
+
+        function moveLeft() {
+            for(let r=0; r<boardSize; r++){
+                board[r] = slide(board[r]);
+            }
+        }
+        function moveRight() {
+            for(let r=0; r<boardSize; r++){
+                board[r] = slide(board[r].reverse()).reverse();
+            }
+        }
+        function moveUp() {
+            for(let c=0; c<boardSize; c++){
+                let col = [];
+                for(let r=0; r<boardSize; r++) col.push(board[r][c]);
+                col = slide(col);
+                for(let r=0; r<boardSize; r++) board[r][c] = col[r];
+            }
+        }
+        function moveDown() {
+            for(let c=0; c<boardSize; c++){
+                let col = [];
+                for(let r=0; r<boardSize; r++) col.push(board[r][c]);
+                col = slide(col.reverse()).reverse();
+                for(let r=0; r<boardSize; r++) board[r][c] = col[r];
+            }
+        }
+
+        document.addEventListener("keydown", (e) => {
+            let old = JSON.parse(JSON.stringify(board));
+            switch(e.key) {
+                case "ArrowLeft": moveLeft(); break;
+                case "ArrowRight": moveRight(); break;
+                case "ArrowUp": moveUp(); break;
+                case "ArrowDown": moveDown(); break;
+            }
+            if(JSON.stringify(old) !== JSON.stringify(board)) {
+                addRandomTile();
+                render();
+            }
+        })
+
+        addRandomTile();
+        addRandomTile();
+        render();
+    </script>
+</body>
+</html>
