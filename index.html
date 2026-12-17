@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Hub</title>
+    <style>
+        :root {
+            --red: #D11F00;
+            --black: #000000;
+            --white: #FFFFFF;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            padding: 30px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 48px;
+            color: var(--red);
+            margin-bottom: 20px;
+        }
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            padding: 14px;
+            font-size: 18px;
+            border: 3px solid var(--red);
+            background: var(--black);
+            color: var(--white);
+            display: block;
+            margin: 0 auto 40px;
+        }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .game-square {
+            aspect-ratio: 1 / 1;
+            border: 3px solid var(--red);
+            background-color: #111111;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .game-square:hover {
+            background-color: var(--red);
+        }
+        .game-title {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+        .soon-tag {
+            background-color: var(--red);
+            padding: 6px 14px;
+            font-weight: bold;
+        }
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>GAME LIBRARY</h1>
+    </header>
+
+    <input class="search-box" id="searchInput" placeholder="Search games...">
+
+    <div class="game-grid" id="gameGrid"></div>
+
+    <footer>
+        <p>Game Hub</p>
+    </footer>
+
+    <script>
+        // >>> EDIT THE GAME LIST HERE <<<
+        const GAMES = [
+            { title: "Snake", file: "", tag: "" },
+            { title: "Tetris", file: "", tag: "" },
+            { title: "Chess", file: "", tag: "" },
+            { title: "Pong", file: "", tag: "" },
+            { title: "Breakout", file: "", tag: "" },
+            { title: "Space Invaders", file: "", tag: "" },
+            { title: "Pac-Man", file: "", tag: "" },
+            { title: "Minesweeper", file: "", tag: "" },
+            { title: "2048", file: "", tag: "" },
+            { title: "Flappy Bird", file: "", tag: "" },
+            { title: "Asteroids", file: "", tag: "" },
+            { title: "Brick Breaker", file: "", tag: "" },
+            { title: "Battleship", file: "", tag: "" },
+            { title: "Memory", file: "", tag: "" },
+            { title: "Connect 4", file: "", tag: "" },
+            { title: "Ping Pong", file: "", tag: "" },
+            { title: "Doodle Jump", file: "", tag: "" },
+            { title: "Platformer", file: "", tag: "" }
+        ];
+
+        function renderGames(filter = "") {
+            const grid = document.getElementById("gameGrid");
+            grid.innerHTML = "";
+            GAMES.forEach(game => {
+                if(game.title.toLowerCase().includes(filter.toLowerCase())) {
+                    const square = document.createElement("div");
+                    square.className = "game-square";
+                    square.innerHTML = `
+                        <div class="game-title">${game.title}</div>
+                        <div class="soon-tag">SOON</div>
+                    `;
+                    grid.appendChild(square);
+                }
+            })
+        }
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+            renderGames(e.target.value);
+        })
+        renderGames();
+    </script>
+</body>
+</html>
